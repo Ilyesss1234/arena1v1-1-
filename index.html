@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ARENA 1v1</title>
+<style>
+:root{--bg:#14123a;--panel:rgba(20,18,58,.82);--line:rgba(255,255,255,.14);--sun:#ffd23f;--cyan:#3ee6d0;--pink:#ff4f8b;--txt:#f5f3ff;--mut:#a9a5d6}
+*{box-sizing:border-box;margin:0;font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--txt);user-select:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+.hidden{display:none!important}
+.screen{position:fixed;inset:0;display:flex;pointer-events:none}
+.screen>*{pointer-events:auto}
+h1{font-size:clamp(40px,7vw,84px);font-weight:900;font-style:italic;letter-spacing:-2px;line-height:.9;text-shadow:0 4px 0 #7a2bff,0 8px 24px rgba(0,0,0,.4)}
+h1 span{color:var(--sun)}
+.panel{background:var(--panel);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:18px;padding:22px}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:12px;padding:12px 18px;font-weight:800;font-size:16px;background:rgba(255,255,255,.1);transition:transform .1s,background .15s}
+button:hover{background:rgba(255,255,255,.2)}button:active{transform:scale(.97)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+.big{background:var(--sun);color:#2a1d00;font-size:26px;font-style:italic;font-weight:900;padding:16px 28px;box-shadow:0 5px 0 #b88f00;width:100%}
+.big:hover{background:#ffe170}
+.alt{background:var(--cyan);color:#05302b;box-shadow:0 4px 0 #1b9c8c}.alt:hover{background:#7af5e4}
+.danger{background:var(--pink);color:#fff}
+input[type=text]{width:100%;padding:12px 14px;border-radius:12px;border:2px solid var(--line);background:rgba(0,0,0,.3);font-weight:700}
+#menu{align-items:center;padding:4vw}
+#mcol{width:min(400px,92vw);display:flex;flex-direction:column;gap:14px}
+.row{display:flex;gap:10px}.row>*{flex:1}
+label{display:block;font-size:13px;color:var(--mut);margin-bottom:6px}
+#skins{display:flex;gap:8px}
+.sk{height:44px;border-radius:12px;border:3px solid transparent;position:relative;overflow:hidden}
+.sk i{position:absolute;inset:0}
+.sk.on{border-color:var(--sun);transform:translateY(-3px)}
+.modal{align-items:center;justify-content:center;background:rgba(8,6,28,.6)}
+.modal .panel{width:min(460px,92vw);display:flex;flex-direction:column;gap:12px}
+.modal .panel{max-height:92vh;overflow:auto}
+#keysList{display:grid;grid-template-columns:1fr 1fr;gap:6px 18px}
+.kr{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px}
+.kr button{min-width:130px;padding:6px 10px;font-size:14px}
+.kr button.cap{background:var(--sun);color:#2a1d00}
+#scope{inset:0;background:radial-gradient(circle at center,transparent 0,transparent 28vmin,#000 28.4vmin)}
+#scope:before,#scope:after{content:"";position:absolute;left:50%;top:50%;background:#000;transform:translate(-50%,-50%)}
+#scope:before{width:56vmin;height:2px}#scope:after{width:2px;height:56vmin}
+.modal h2,#lobby h2{font-size:28px;font-style:italic;font-weight:900}
+.mode{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;width:100%}
+.mode small{font-weight:500;color:var(--mut);font-size:13px}
+.set{display:grid;grid-template-columns:130px 1fr;align-items:center;gap:10px}
+select{background:#241f5c;border:2px solid var(--line);border-radius:10px;padding:8px}
+input[type=range]{width:100%;accent-color:var(--sun)}
+#lobby{align-items:center;justify-content:center;background:rgba(8,6,28,.55)}
+#lobby .panel{width:min(460px,92vw);text-align:center;display:flex;flex-direction:column;gap:14px}
+#lCode{font-size:60px;font-weight:900;letter-spacing:10px;color:var(--sun);text-shadow:0 3px 0 #7a2bff}
+#lPl{display:flex;flex-direction:column;gap:6px}
+.pl{background:rgba(255,255,255,.08);border-radius:10px;padding:9px 12px;display:flex;justify-content:space-between;font-weight:700}
+#hud{pointer-events:none}
+#hud>*{position:absolute}
+#score{top:14px;left:50%;transform:translateX(-50%);text-align:center;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:8px 22px;min-width:280px}
+#score b{font-size:28px;font-style:italic}#score small{display:block;color:var(--mut)}
+#ebar{height:8px;background:rgba(0,0,0,.5);border-radius:6px;margin-top:6px;overflow:hidden}#ebar i{display:block;height:100%;background:var(--pink);width:100%;transition:width .15s}
+#cross{top:50%;left:50%;width:22px;height:22px;transform:translate(-50%,-50%)}
+#cross:before,#cross:after{content:"";position:absolute;background:#fff;box-shadow:0 0 3px #000}
+#cross:before{left:10px;top:0;width:2px;height:22px;clip-path:polygon(0 0,100% 0,100% 35%,0 35%,0 65%,100% 65%,100% 100%,0 100%)}
+#cross:after{top:10px;left:0;height:2px;width:22px;clip-path:polygon(0 0,35% 0,35% 100%,0 100%,65% 100%,65% 0,100% 0,100% 100%)}
+#hitm{top:50%;left:50%;width:34px;height:34px;transform:translate(-50%,-50%) rotate(45deg);border:3px solid #fff;border-radius:4px;opacity:0;clip-path:polygon(0 0,30% 0,30% 100%,0 100%);}
+#hp{left:24px;bottom:24px;width:300px}
+#hp .bar{height:22px;border-radius:8px;background:rgba(0,0,0,.55);overflow:hidden;border:2px solid rgba(255,255,255,.25)}
+#hp .bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#33e08a,#b6ff4a);transition:width .15s}
+#hp span{font-weight:900;font-size:20px;text-shadow:0 2px 4px #000}
+#ammo{right:24px;bottom:24px;text-align:right;text-shadow:0 2px 6px #000}
+#ammo b{font-size:52px;font-style:italic;font-weight:900}#ammo small{font-size:22px;color:var(--mut)}#ammo div{font-weight:800}
+#hotbar{bottom:24px;left:50%;transform:translateX(-50%);display:flex;gap:6px}
+.slot{width:64px;height:58px;border-radius:10px;background:var(--panel);border:2px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--mut)}
+.slot b{font-size:15px;color:var(--txt)}.slot.on{border-color:var(--sun);transform:translateY(-6px);color:var(--sun)}
+.slot.mat b{width:22px;height:12px;border-radius:3px;display:block;margin-top:2px}
+#center{top:26%;left:0;right:0;text-align:center;font-size:clamp(34px,7vw,88px);font-weight:900;font-style:italic;text-shadow:0 5px 0 #7a2bff,0 0 30px rgba(0,0,0,.5)}
+#vig{inset:0;box-shadow:inset 0 0 150px 40px rgba(255,0,40,.75);opacity:0;transition:opacity .25s}
+#toast{bottom:110px;left:50%;transform:translateX(-50%);background:var(--panel);padding:10px 18px;border-radius:12px;font-weight:700;opacity:0;transition:opacity .3s}
+#pause,#end{align-items:center;justify-content:center;background:rgba(8,6,28,.6)}
+#pause .panel,#end .panel{width:min(400px,92vw);text-align:center;display:flex;flex-direction:column;gap:12px}
+#eTitle{font-size:clamp(46px,9vw,92px);font-weight:900;font-style:italic;line-height:1}
+#eTitle.win{color:var(--sun);text-shadow:0 5px 0 #7a2bff}#eTitle.lose{color:var(--pink);text-shadow:0 5px 0 #4a0f2c}
+.tip{font-size:13px;color:var(--mut);line-height:1.5}
+#err{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:var(--pink);padding:10px 18px;border-radius:12px;font-weight:800;z-index:9}
+@media (max-width:700px){#keysList{grid-template-columns:1fr}#hp{width:200px}#hotbar{display:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script type="importmap">{"imports":{"three":"/three/build/three.module.js"}}</script>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div id="menu" class="screen">
+  <div id="mcol" class="panel">
+    <h1>ARENA<br><span>1v1</span></h1>
+    <div><label for="name">Tu nombre</label><input id="name" type="text" maxlength="14" placeholder="Jugador" autocomplete="off"></div>
+    <div><label>Personaje</label><div id="skins"></div></div>
+    <button id="bPlay" class="big">JUGAR</button>
+    <div class="row"><input id="code" type="text" maxlength="5" placeholder="CÓDIGO" aria-label="Código de sala" style="text-transform:uppercase;text-align:center;letter-spacing:4px"><button id="bJoin" class="alt">Unirse</button></div>
+    <button id="bSet">Configuración</button>
+    <p class="tip" id="tip"></p>
+  </div>
+</div>
+
+<div id="modes" class="screen modal hidden"><div class="panel">
+  <h2>Elige modo</h2>
+  <button id="mQuick" class="mode alt">1 contra 1 online<small>Te emparejamos con el siguiente jugador que busque partida</small></button>
+  <button id="mPriv" class="mode">Crear sala privada<small>Recibes un código o enlace para invitar a un amigo</small></button>
+  <button id="mPrac" class="mode">Práctica contra bot<small>Entrena solo con las mismas reglas</small></button>
+  <div class="set"><label for="diff" style="margin:0">Dificultad del bot</label><select id="diff"><option value="0">Fácil</option><option value="1" selected>Normal</option><option value="2">Difícil</option></select></div>
+  <button id="mClose">Volver</button>
+</div></div>
+
+<div id="settings" class="screen modal hidden" style="z-index:5"><div class="panel">
+  <h2>Configuración</h2>
+  <div class="set"><label for="sQ" style="margin:0">Calidad gráfica</label><select id="sQ"><option value="0">Baja (PC modesto)</option><option value="1">Media</option><option value="2">Alta</option></select></div>
+  <div class="set"><label for="sFov" style="margin:0">Campo de visión</label><input id="sFov" type="range" min="60" max="100"></div>
+  <div class="set"><label for="sSens" style="margin:0">Sensibilidad</label><input id="sSens" type="range" min="30" max="250"></div>
+  <div class="set"><label for="sVol" style="margin:0">Volumen</label><input id="sVol" type="range" min="0" max="100"></div>
+  <div class="set"><label for="sAim" style="margin:0">Apuntar</label><select id="sAim"><option value="hold">Mantener pulsado</option><option value="toggle">Pulsar para activar/desactivar</option></select></div>
+  <div class="set"><label for="sEdit" style="margin:0">Editar al soltar</label><select id="sEdit"><option value="1">Sí: se aplica al soltar la tecla</option><option value="0">No: pulsa de nuevo para confirmar</option></select></div>
+  <label style="margin:8px 0 0">Teclas: haz clic en una y pulsa la nueva tecla o botón del ratón (Esc cancela)</label>
+  <div id="keysList"></div>
+  <button id="kReset">Restaurar teclas por defecto</button>
+  <button id="sClose" class="alt">Guardar y cerrar</button>
+</div></div>
+
+<div id="lobby" class="screen hidden"><div class="panel">
+  <h2 id="lTitle">Sala</h2>
+  <div id="lCode"></div>
+  <div class="row"><button id="bCopy">Copiar código</button><button id="bLink" class="alt">Copiar enlace</button></div>
+  <div id="lPl"></div>
+  <p class="tip" id="lMsg">Esperando al segundo jugador…</p>
+  <button id="bLeave" class="danger">Salir</button>
+</div></div>
+
+<div id="hud" class="screen hidden">
+  <div id="score"><small id="rnd"></small><b id="sc"></b><div id="ebar"><i></i></div></div>
+  <div id="cross"></div><div id="hitm"></div>
+  <div id="hp"><span id="hpT">100</span><div class="bar"><i></i></div></div>
+  <div id="ammo"><div id="wname"></div><b id="am">30</b><small id="am2"> / 30</small></div>
+  <div id="hotbar"></div>
+  <div id="scope" class="hidden"></div><div id="center"></div><div id="vig"></div><div id="toast"></div>
+</div>
+
+<div id="pause" class="screen hidden"><div class="panel">
+  <h2 style="font-size:32px;font-style:italic">Haz clic para jugar</h2>
+  <button id="bResume" class="big">CONTINUAR</button>
+  <button id="bPSet">Configuración</button>
+  <button id="bQuit" class="danger">Abandonar partida</button>
+</div></div>
+
+<div id="end" class="screen hidden"><div class="panel">
+  <div id="eTitle"></div><p id="eSub" class="tip" style="font-size:18px"></p>
+  <button id="bRematch" class="big">REVANCHA</button>
+  <button id="bMenu">Menú principal</button>
+</div></div>
+
+<script type="module" src="/js/main.js"></script>
+</body>
+</html>
